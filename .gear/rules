@@ -1,0 +1,6 @@
+# Правила gear для uvtools (AltLinux).
+# Архив UVtools для Linux x64 с GitHub (релиз sn4k3/UVtools) лежит в files/
+# как есть и идёт в src.rpm без изменений (Source0); значок и ярлык наши.
+copy: files/UVtools_linux-x64.zip
+copy: files/UVtools.svg
+copy: files/uvtools.desktop

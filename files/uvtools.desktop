@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=UVtools
+GenericName=MSLA/DLP resin print file tool
+GenericName[ru]=Файлы фотополимерной 3D-печати
+Comment=View, edit, repair and convert MSLA/DLP 3D print files (Anycubic Photon and others)
+Comment[ru]=Просмотр, правка, исправление и преобразование файлов печати MSLA/DLP (Anycubic Photon и др.)
+Exec=uvtools %F
+Icon=uvtools
+Terminal=false
+Categories=Graphics;3DGraphics;Engineering;
+Keywords=3d;printer;resin;msla;photon;anycubic;
