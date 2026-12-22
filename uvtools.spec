@@ -34,11 +34,14 @@
 # Что встроено (README.md, раздел «Что встроено и почему»):
 #  - среда .NET 11.0.1: в p11 dotnet 11 только RC (11.0.0~rc.1),
 #    программа собрана под 11.0.1, поэтому остаётся встроенная;
-#  - libcvextern.so (Emgu CV, OpenCV 4 с обёрткой C), libSkiaSharp.so,
-#    libHarfBuzzSharp.so: обёртки .NET под конкретные сборки, системные
-#    opencv, skia, harfbuzz их не заменяют (другой ABI);
-#  - liblz4.so 1.11.1 и libzstd.so: в p11 lz4 1.9.4, оставлены встроенные
-#    (их зовут по P/Invoke, версия под сборку программы);
+#  - libcvextern.so (Emgu CV, OpenCV 4 с обёрткой C), libSkiaSharp.so:
+#    обёртки .NET со своим C API, системные opencv и skia их не заменяют;
+#  - liblz4.so 1.11.1: в lz4 1.9.4 из p11 нет 9 функций, которые
+#    объявляет обёртка программы;
+# Заменено системным (ссылки с именами, которые ищет .NET):
+#  - libzstd.so -> libzstd.so.1 (libzstd p11);
+#  - libHarfBuzzSharp.so -> libharfbuzz.so.0 (libharfbuzz p11): это
+#    обычный HarfBuzz под другим именем файла, C API тот же;
 #  - libcoreclrtraceptprovider.so удаляется: трассировка LTTng не нужна, а
 #    она тянула бы liblttng-ust.so.0.
 # Отладочные .pdb и демонстрационный файл удаляются.
@@ -52,7 +55,7 @@
 
 Name: uvtools
 Version: 7.2.1
-Release: alt1
+Release: alt2
 Summary: MSLA/DLP resin 3D print file viewer, repair and conversion tool
 License: AGPL-3.0
 Group: Graphics
@@ -71,6 +74,10 @@ BuildRequires: libfontconfig1
 AutoReq: yes
 AutoProv: no
 %add_findreq_skiplist %appdir/libmscordbi.so
+# ссылки на системные библиотеки дают зависимость по пути, которую apt p11 не
+# разрешает; вместо неё в Requires имена пакетов
+%filter_from_requires /^\/usr\/lib64\/libharfbuzz\.so/d
+%filter_from_requires /^\/usr\/lib64\/libzstd\.so/d
 %brp_strip_none %appdir/*
 %set_verify_elf_method relaxed
 %set_debuginfo_skiplist %appdir/*
@@ -78,6 +85,8 @@ AutoProv: no
 # открываются через dlopen: ICU (System.Globalization), OpenSSL
 # (System.Security.Cryptography), X11 и OpenGL (Avalonia)
 Requires: libicu74 libssl3 libX11 libICE libSM libXrandr libXcursor libXi libGL libEGL fontconfig
+# заменяют встроенные libzstd.so и libHarfBuzzSharp.so
+Requires: libzstd libharfbuzz
 
 %description
 UVtools is a MSLA/DLP 3D printing file analysis, calibration, repair,
@@ -94,7 +103,11 @@ mkdir -p %buildroot%appdir
 cp -a . %buildroot%appdir/
 cd %buildroot%appdir
 rm -f *.pdb UVtools_demo_file.sl1s libcoreclrtraceptprovider.so UVtools.sh
+# заменено системным (см. комментарий в начале)
+rm -f libzstd.so libHarfBuzzSharp.so
 chmod 755 UVtools UVtoolsCmd createdump *.so
+ln -s ../../%_lib/libzstd.so.1 libzstd.so
+ln -s ../..%_libdir/libharfbuzz.so.0 libHarfBuzzSharp.so
 # команды в PATH
 mkdir -p %buildroot%_bindir
 cat > %buildroot%_bindir/uvtools <<'EOF2'
@@ -117,6 +130,9 @@ install -pDm644 %SOURCE2 %buildroot%_desktopdir/uvtools.desktop
 %_desktopdir/uvtools.desktop
 
 %changelog
+* Tue Dec 22 2026 antioff <nobody@altlinux.org> 7.2.1-alt2
+- system zstd and HarfBuzz instead of the bundled ones
+
 * Sun Dec 20 2026 antioff <nobody@altlinux.org> 7.2.1-alt1
 - Initial repack of the upstream UVtools_linux-x64_v7.2.1.zip for p11
   (AltLinux).

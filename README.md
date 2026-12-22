@@ -46,7 +46,7 @@ cd ~/aflinux/git/RPM/uvtools
 
 ## Что встроено и почему
 
-Проверено 20.12.2026 на 7.2.1:
+Проверено 22.12.2026 на 7.2.1:
 
 - **среда .NET 11.0.1** (libcoreclr, libclrjit, System.*.dll): программа
   самодостаточная. В p11 есть только `dotnet-runtime-11.0` 11.0.0~rc.1, а
@@ -54,11 +54,15 @@ cd ~/aflinux/git/RPM/uvtools
   появится 11.0.1 или новее, можно перейти на системную: убрать файлы
   среды, в `UVtools.runtimeconfig.json` `includedFrameworks` заменить на
   `framework`, проверить запуск. `update-sources.sh` печатает обе версии.
-- **libcvextern.so** (Emgu CV: OpenCV 4 с C-обёрткой), **libSkiaSharp.so**,
-  **libHarfBuzzSharp.so**: обёртки .NET под конкретные сборки; системные
-  opencv, skia и harfbuzz их не заменяют (другой ABI).
-- **liblz4.so** 1.11.1 и **libzstd.so**: в p11 lz4 1.9.4; вызываются через
-  P/Invoke в версии, под которую собрана программа, оставлены встроенные.
+- **libcvextern.so** (Emgu CV: OpenCV 4 с C-обёрткой) и **libSkiaSharp.so**:
+  обёртки .NET под конкретные сборки; системные opencv и skia их не
+  заменяют (другой ABI).
+- **liblz4.so** 1.11.1: в lz4 1.9.4 из p11 нет 9 функций, которые объявляет
+  программа.
+- **libzstd.so** и **libHarfBuzzSharp.so** заменены ссылками на
+  `/lib64/libzstd.so.1` (libzstd) и `/usr/lib64/libharfbuzz.so.0`
+  (libharfbuzz): нужные функции там есть. Зависимость на них задана именами
+  пакетов: зависимость по пути apt p11 не разрешает.
 - **libcoreclrtraceptprovider.so** удалён (трассировка LTTng не нужна,
   иначе пакет требовал бы liblttng-ust.so.0); удалены `*.pdb` и
   демонстрационный файл.
