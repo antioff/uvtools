@@ -143,7 +143,8 @@ cd ~/aflinux/git/RPM/uvtools
   `framework`, проверить запуск. `update-sources.sh` печатает обе версии.
 - **libcvextern.so** (Emgu CV: OpenCV 4 с C-обёрткой) и **libSkiaSharp.so**:
   обёртки .NET под конкретные сборки; системные opencv и skia их не
-  заменяют (другой ABI).
+  заменяют (другой ABI). Пакет libSkiaSharp есть в Sisyphus, но в p11 его не
+  собрать: нет dng-sdk, piex и wuffs (`../SYSTEM-LIBS.md`).
 - **liblz4.so** 1.11.1: в lz4 1.9.4 из p11 нет 9 функций, которые объявляет
   программа.
 - **libzstd.so** и **libHarfBuzzSharp.so** заменены ссылками на
